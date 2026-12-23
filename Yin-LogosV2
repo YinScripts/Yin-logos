@@ -175,6 +175,34 @@ local function vortexAnimar(parent, zindex, escala)
     return clip
 end
 
+-- ════════════════════════════════════════════════════════════════
+-- OBITO SUPREMO CRISTAL (por Darks): las 3 imágenes se cargan directo de GitHub (carpeta obito/)
+-- con getcustomasset, una sola descarga por imagen y recién cuando el ícono se muestra.
+-- La capa usa como marca la miniatura de Roblox de la misma imagen: el vigilante la reemplaza por la
+-- de GitHub, y si el ejecutor no puede cargar archivos queda esa miniatura.
+-- ════════════════════════════════════════════════════════════════
+local OBITO_ARMAS = "rbxthumb://type=Asset&id=81090568619323&w=420&h=420"
+local OBITO_ORBE  = "rbxthumb://type=Asset&id=105349544531417&w=420&h=420"
+local OBITO_RUEDA = "rbxthumb://type=Asset&id=85267190153874&w=420&h=420"
+local OBITO_ARCHIVOS = {
+    [OBITO_ARMAS] = "obito_armas",
+    [OBITO_ORBE]  = "obito_orbe",
+    [OBITO_RUEDA] = "obito_rueda",
+}
+local obitoListas = {}   -- marca -> imagen local (false = no se pudo)
+local obitoBajando = {}  -- marca -> true mientras se descarga
+local function obitoImagen(marca)
+    while obitoBajando[marca] do task.wait(0.1) end
+    if obitoListas[marca] == nil then
+        obitoBajando[marca] = true
+        local nombre = OBITO_ARCHIVOS[marca]
+        obitoListas[marca] = vortexLocalImage("YY_" .. nombre .. "_v1.png",
+            "https://raw.githubusercontent.com/YinScripts/Yin-logos/main/obito/" .. nombre .. ".png") or false
+        obitoBajando[marca] = nil
+    end
+    return obitoListas[marca] or nil
+end
+
 -- Vigilante: convierte en dragón animado toda imagen VORTEX_MARCA de la librería
 -- (botón flotante en librerías sin Build y miniaturas de la pestaña Logo). Un solo hilo.
 do
@@ -186,6 +214,12 @@ do
             o:SetAttribute("YYVortex", true)
             o.ImageTransparency = 1
             vortexAnimar(o, o.ZIndex + 1, 1)
+        elseif o:IsA("ImageLabel") and OBITO_ARCHIVOS[o.Image] then
+            local marca = o.Image
+            task.spawn(function()
+                local img = obitoImagen(marca)
+                if img and o.Parent and o.Image == marca then o.Image = img end
+            end)
         end
     end
     task.spawn(function()
@@ -226,6 +260,7 @@ return {
         "Butterflies",
         "EclipseLunar",
         "DragonOrbitaSprite",
+        "ObitoUltimateGlass",
     },
 
     Icons = {
@@ -368,6 +403,19 @@ return {
             Layers = {
                 { Image = "rbxassetid://90701554453821", Movement = "None", Scale = 2.4 },
                 { Image = "rbxassetid://94891746605549", Movement = "Spin", Speed = 35, Direction = 1, Style = "Constant", Scale = 2.4 },
+            },
+        },
+
+        --// Ícono de Darks. La rueda va encima del orbe para que el ojo
+        --// se vea por el agujero del centro.
+        ObitoUltimateGlass = {
+            LabelES = "Obito Supremo Cristal",
+            LabelEN = "Obito Ultimate Glass",
+            NoBackground = true,
+            Layers = {
+                { Image = OBITO_ARMAS, Movement = "Spin", Speed = 50, Direction = 1, Style = "Organic", TurboSpeed = 420, TurboSeconds = 4, Scale = 2.4 },
+                { Image = OBITO_ORBE, Movement = "Pulse", Speed = 2.5, Amount = 4, Scale = 1.21 },
+                { Image = OBITO_RUEDA, Movement = "Spin", Speed = 65, Direction = -1, Style = "Organic", TurboSpeed = 480, TurboSeconds = 4, Scale = 1.456 },
             },
         },
 
